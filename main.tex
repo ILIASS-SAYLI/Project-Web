@@ -1,0 +1,675 @@
+\documentclass[11pt,a4paper]{article}
+
+% ===== Encodage & langue =====
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+
+% ===== Mise en page =====
+\usepackage[margin=1.8cm,headheight=14pt]{geometry}
+\usepackage{parskip}
+\usepackage{graphicx}
+
+% ===== Couleurs =====
+\usepackage{xcolor}
+\definecolor{bleuENSAM}{RGB}{11,61,145}
+\definecolor{bleuClair}{RGB}{232,240,251}
+\definecolor{vertFK}{RGB}{10,125,50}
+\definecolor{rougePK}{RGB}{176,0,32}
+\definecolor{jauneAssoc}{RGB}{255,243,205}
+\definecolor{bordJaune}{RGB}{199,154,0}
+\definecolor{grisClair}{RGB}{246,248,250}
+
+% ===== Tableaux =====
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{makecell}
+
+% ===== Titres =====
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{bleuENSAM}}
+  {\thesection.}{0.6em}{}
+  [\vspace{-0.4em}\textcolor{bleuENSAM}{\rule{\linewidth}{1.2pt}}]
+\titleformat{\subsection}
+  {\large\bfseries\color{bleuENSAM}}
+  {\thesubsection}{0.5em}{}
+
+% ===== Code SQL =====
+\usepackage{listings}
+\lstset{
+  language=SQL,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{bleuENSAM}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{vertFK},
+  backgroundcolor=\color{grisClair},
+  frame=l,
+  framerule=2pt,
+  rulecolor=\color{bleuENSAM},
+  breaklines=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  extendedchars=true,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1
+    {â}{{\^a}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+    {ç}{{\c c}}1 {É}{{\'E}}1 {È}{{\`E}}1 {À}{{\`A}}1
+    {ù}{{\`u}}1
+}
+
+% ===== TikZ pour le MCD =====
+\usepackage{tikz}
+\usetikzlibrary{positioning, calc, backgrounds, shapes.multipart, babel}
+
+% Macros pour les noeuds du MCD
+\newcommand{\idf}[1]{\textcolor{rougePK}{\underline{#1}}}          % identifiant (PK)
+\newcommand{\enttitle}[1]{\centering\footnotesize\sffamily\bfseries\color{white}#1\par}
+\newcommand{\attrs}{\color{black}\raggedright}
+
+\tikzset{
+  % Entité : zone 1 = nom, zone 2 = attributs
+  entite/.style={
+    rectangle split, rectangle split parts=2,
+    rectangle split part fill={bleuENSAM,bleuClair},
+    draw=bleuENSAM, line width=1pt,
+    text width=3.4cm, align=left, inner sep=4pt,
+    font=\scriptsize\ttfamily
+  },
+  % Association sans attribut
+  assoc/.style={
+    rectangle, rounded corners=3pt,
+    draw=bordJaune, line width=1pt, fill=jauneAssoc,
+    minimum width=2.2cm, inner sep=4pt, align=center,
+    font=\sffamily\scriptsize\bfseries
+  },
+  % Association avec attributs
+  assocattr/.style={
+    assoc, rectangle split, rectangle split parts=2
+  },
+  lien/.style={draw=darkgray, line width=0.7pt},
+  % Cardinalités : placées au début du lien (côté entité)
+  card/.style={font=\sffamily\scriptsize\bfseries, text=rougePK, inner sep=1pt},
+  cE/.style={card, pos=0, anchor=south west, xshift=3pt, yshift=1pt},
+  cW/.style={card, pos=0, anchor=south east, xshift=-3pt, yshift=1pt},
+  cS/.style={card, pos=0, anchor=north west, xshift=3pt, yshift=-3pt},
+  cN/.style={card, pos=0, anchor=south west, xshift=3pt, yshift=3pt}
+}
+
+% ===== Liens =====
+\usepackage[hidelinks]{hyperref}
+
+% ===== En-tête / pied =====
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{bleuENSAM}ENSAM Meknès — Projet 2026-2027}
+\fancyhead[R]{\small\color{bleuENSAM}MCD \& MLD}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ===================== TITRE =====================
+\begin{center}
+  {\Huge\bfseries\color{bleuENSAM} Gestion des clubs étudiants\\[0.3em]
+   et de leurs événements}\\[0.6em]
+  {\large MCD \& MLD}\\[0.4em]
+  {\small\itshape Bases de données relationnelles — Technologies Web}\\[0.2em]
+  {\small ENSAM Meknès · 2026-2027}
+\end{center}
+\vspace{0.6em}
+
+% ===================== SECTION 1 : MCD =====================
+\section{Modèle Conceptuel des Données (MCD)}
+
+\subsection{Entités et attributs}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\linewidth}{|>{\bfseries}l|X|}
+\hline
+\rowcolor{bleuClair}\textbf{Entité} & \textbf{Attributs} \\ \hline
+ÉTUDIANT       & \textcolor{rougePK}{\textbf{code}}, nom, prénom, email \textit{(unique)}, mot\_de\_passe \\ \hline
+FILIÈRE        & \textcolor{rougePK}{\textbf{code}}, libellé \\ \hline
+CATÉGORIE      & \textcolor{rougePK}{\textbf{code}}, libellé \\ \hline
+CLUB           & \textcolor{rougePK}{\textbf{numéro}}, nom, description, date\_création \\ \hline
+ÉVÉNEMENT      & \textcolor{rougePK}{\textbf{numéro}}, titre, date, heure\_début, heure\_fin, nombre\_places \\ \hline
+SALLE          & \textcolor{rougePK}{\textbf{numéro}}, nom, capacité \\ \hline
+SPONSOR        & \textcolor{rougePK}{\textbf{numéro}}, nom, téléphone, email \\ \hline
+ADMINISTRATEUR & \textcolor{rougePK}{\textbf{identifiant}}, mot\_de\_passe \\ \hline
+\end{tabularx}
+\end{center}
+\vspace{0.4em}
+\begin{center}
+\small
+\textcolor{rougePK}{\textbf{Rouge}} = identifiant (clé primaire) \quad
+\textbf{(min,max)} = cardinalités \quad
+\textit{Les clés étrangères n'apparaissent qu'au niveau MLD.}
+\end{center}
+
+\subsection{Associations et cardinalités}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|l|c|c|c|c|X|}
+\hline
+\rowcolor{bleuClair}
+\textbf{Association} & \textbf{Entité A} & \textbf{Card.} & \textbf{Entité B} & \textbf{Card.} & \textbf{Attributs portés} \\ \hline
+APPARTENIR           & ÉTUDIANT & (1,1) & FILIÈRE   & (0,n) & --- \\ \hline
+RELEVER              & CLUB     & (1,1) & CATÉGORIE & (0,n) & --- \\ \hline
+DIRIGER              & ÉTUDIANT & (0,1) & CLUB      & (1,1) & --- \\ \hline
+DEMANDER\_ADHÉSION   & ÉTUDIANT & (0,n) & CLUB      & (0,n) & date\_demande, statut \\ \hline
+ORGANISER            & CLUB     & (0,n) & ÉVÉNEMENT & (1,1) & --- \\ \hline
+SE\_DÉROULER         & SALLE    & (0,n) & ÉVÉNEMENT & (1,1) & --- \\ \hline
+INSCRIRE             & ÉTUDIANT & (0,n) & ÉVÉNEMENT & (0,n) & date\_inscription, présent \\ \hline
+FINANCER             & SPONSOR  & (0,n) & ÉVÉNEMENT & (0,n) & montant \\ \hline
+\end{tabularx}
+\end{center}
+
+\newpage
+\subsection{Schéma graphique du MCD}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}
+
+% ---------- Entités : ligne du haut ----------
+\node[entite, anchor=south] (filiere) at (0,9.2)
+  {\enttitle{FILIÈRE}
+   \nodepart{two}\attrs \idf{code}\\ libellé};
+
+\node[entite, anchor=south] (categorie) at (8,9.2)
+  {\enttitle{CATÉGORIE}
+   \nodepart{two}\attrs \idf{code}\\ libellé};
+
+\node[entite, anchor=south] (salle) at (16,9.2)
+  {\enttitle{SALLE}
+   \nodepart{two}\attrs \idf{numéro}\\ nom\\ capacité};
+
+% ---------- Entités : ligne du milieu ----------
+\node[entite] (etudiant) at (0,5)
+  {\enttitle{ÉTUDIANT}
+   \nodepart{two}\attrs \idf{code}\\ nom\\ prénom\\ email (UQ)\\ mot\_de\_passe};
+
+\node[entite] (club) at (8,5)
+  {\enttitle{CLUB}
+   \nodepart{two}\attrs \idf{numéro}\\ nom\\ description\\ date\_création};
+
+\node[entite] (evenement) at (16,5)
+  {\enttitle{ÉVÉNEMENT}
+   \nodepart{two}\attrs \idf{numéro}\\ titre\\ date\\ heure\_début\\
+   heure\_fin\\ nombre\_places};
+
+% ---------- Entités : ligne du bas ----------
+\node[entite, anchor=north] (sponsor) at (16,0.2)
+  {\enttitle{SPONSOR}
+   \nodepart{two}\attrs \idf{numéro}\\ nom\\ téléphone\\ email};
+
+\node[entite, anchor=north] (admin) at (0,0.2)
+  {\enttitle{ADMINISTRATEUR}
+   \nodepart{two}\attrs \idf{identifiant}\\ mot\_de\_passe};
+\node[below=4pt of admin, font=\scriptsize\itshape, text=gray]
+  {entité indépendante (RG15)};
+
+% ---------- Associations ----------
+\node[assoc] (app) at (0,7.6)   {APPARTENIR};
+\node[assoc] (rel) at (8,7.6)   {RELEVER};
+\node[assoc] (der) at (16,7.6)  {SE\_DÉROULER};
+\node[assoc] (dir) at (4,5.8)   {DIRIGER};
+\node[assoc] (org) at (12,5)    {ORGANISER};
+
+\node[assocattr] (adh) at (4,4.2)
+  {DEMANDER\_\\ADHÉSION
+   \nodepart{two}\normalfont\ttfamily\scriptsize date\_demande\\ statut};
+
+\node[assocattr] (ins) at (8,1.6)
+  {INSCRIRE
+   \nodepart{two}\normalfont\ttfamily\scriptsize date\_inscription\\ présent};
+
+\node[assocattr] (fin) at (16,2.0)
+  {FINANCER
+   \nodepart{two}\normalfont\ttfamily\scriptsize montant};
+
+% ---------- Liens ----------
+\coordinate (evW) at ($(evenement.west)+(0,-1.1)$);
+\coordinate (ic)  at ($(evW)+(-1.3,0)$);
+
+\begin{scope}[on background layer]
+  % APPARTENIR
+  \draw[lien] (filiere.south)  -- node[cS]{0,n} (app.north);
+  \draw[lien] (etudiant.north) -- node[cN]{1,1} (app.south);
+  % RELEVER
+  \draw[lien] (categorie.south) -- node[cS]{0,n} (rel.north);
+  \draw[lien] (club.north)      -- node[cN]{1,1} (rel.south);
+  % SE_DÉROULER
+  \draw[lien] (salle.south)      -- node[cS]{0,n} (der.north);
+  \draw[lien] (evenement.north)  -- node[cN]{1,1} (der.south);
+  % DIRIGER
+  \draw[lien] (etudiant.east |- dir.west) -- node[cE]{0,1} (dir.west);
+  \draw[lien] (club.west |- dir.east)     -- node[cW]{1,1} (dir.east);
+  % DEMANDER_ADHÉSION
+  \draw[lien] (etudiant.east |- adh.west) -- node[cE]{0,n} (adh.west);
+  \draw[lien] (club.west |- adh.east)     -- node[cW]{0,n} (adh.east);
+  % ORGANISER
+  \draw[lien] (club.east |- org.west)       -- node[cE]{0,n} (org.west);
+  \draw[lien] (evenement.west |- org.east)  -- node[cW]{1,1} (org.east);
+  % INSCRIRE
+  \draw[lien] (etudiant.south) -- node[cS]{0,n} (etudiant.south |- ins.west) -- (ins.west);
+  \draw[lien] (evW) -- node[cW]{0,n} (ic) |- (ins.east);
+  % FINANCER
+  \draw[lien] (sponsor.north)    -- node[cN]{0,n} (fin.south);
+  \draw[lien] (evenement.south)  -- node[cS]{0,n} (fin.north);
+\end{scope}
+
+% ---------- Légende ----------
+\node[anchor=north, draw=gray, rounded corners=2pt, fill=white,
+      inner sep=5pt, align=left, font=\scriptsize] at (8,-0.2)
+  {\textbf{Légende}\\[2pt]
+   \idf{souligné} : identifiant (clé primaire)\\
+   UQ : unicité\\
+   \textbf{(min,max)} : cardinalités, lues côté entité\\[2pt]
+   \fcolorbox{bleuENSAM}{bleuClair}{\strut entité}\
+   \fcolorbox{bordJaune}{jauneAssoc}{\strut association}};
+
+\end{tikzpicture}}
+\end{center}
+
+\vspace{0.4em}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+\textbf{Remarque :} l'attribut \texttt{présent} est porté par l'association
+\textbf{INSCRIRE} (RG12 : on note la présence pour chaque inscrit après
+l'événement). Il est \textit{nullable} (\texttt{NULL} = présence non encore
+saisie).}}
+
+\newpage
+\subsection{Justification des cardinalités}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|l|X|l|}
+\hline
+\rowcolor{bleuClair}
+\textbf{Association} & \textbf{Règle de gestion} & \textbf{Cardinalités} \\ \hline
+APPARTENIR         & RG1 : un étudiant $\to$ une seule filière ; une filière $\to$ plusieurs étudiants & ÉTUDIANT (1,1) — FILIÈRE (0,n) \\ \hline
+RELEVER            & RG2 : un club $\to$ une seule catégorie ; une catégorie $\to$ plusieurs clubs & CLUB (1,1) — CATÉGORIE (0,n) \\ \hline
+DIRIGER            & RG3 : un club $\to$ un seul responsable ; un étudiant $\to$ au plus un club & ÉTUDIANT (0,1) — CLUB (1,1) \\ \hline
+DEMANDER\_ADHÉSION & RG4 : un étudiant $\to$ plusieurs clubs ; un club $\to$ plusieurs demandes & ÉTUDIANT (0,n) — CLUB (0,n) \\ \hline
+ORGANISER          & RG6 : un événement $\to$ un seul club ; un club $\to$ plusieurs événements & CLUB (0,n) — ÉVÉNEMENT (1,1) \\ \hline
+SE\_DÉROULER       & RG6 : un événement $\to$ une seule salle ; une salle $\to$ plusieurs événements & SALLE (0,n) — ÉVÉNEMENT (1,1) \\ \hline
+INSCRIRE           & RG9 : un étudiant $\to$ plusieurs événements ; un événement $\to$ plusieurs inscrits & ÉTUDIANT (0,n) — ÉVÉNEMENT (0,n) \\ \hline
+FINANCER           & RG13 : un sponsor $\to$ plusieurs événements ; un événement $\to$ plusieurs sponsors ou aucun & SPONSOR (0,n) — ÉVÉNEMENT (0,n) \\ \hline
+\end{tabularx}
+\end{center}
+
+% ===================== SECTION 2 : MLD =====================
+\section{Modèle Logique des Données (MLD)}
+
+\subsection{Schéma relationnel}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|l|X|}
+\hline
+\rowcolor{bleuClair}\textbf{Relation} & \textbf{Attributs, clés et contraintes} \\ \hline
+\textbf{FILIÈRE} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{code}}, libellé}\\
+\textcolor{rougePK}{\textbf{PK}} : code} \\ \hline
+\textbf{CATÉGORIE} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{code}}, libellé}\\
+\textcolor{rougePK}{\textbf{PK}} : code} \\ \hline
+\textbf{ÉTUDIANT} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{code}}, nom, prénom, email, mot\_de\_passe, \textcolor{vertFK}{\textbf{\#code\_filière}}}\\
+\textcolor{rougePK}{\textbf{PK}} : code \\
+\textcolor{vertFK}{\textbf{FK}} : code\_filière $\to$ FILIÈRE(code) \\
+\textbf{UQ} : email} \\ \hline
+\textbf{ADMINISTRATEUR} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{identifiant}}, mot\_de\_passe}\\
+\textcolor{rougePK}{\textbf{PK}} : identifiant} \\ \hline
+\textbf{CLUB} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{numéro}}, nom, description, date\_création,}\\
+\texttt{\textcolor{vertFK}{\textbf{\#code\_catégorie}}, \textcolor{vertFK}{\textbf{\#code\_responsable}}}\\
+\textcolor{rougePK}{\textbf{PK}} : numéro \\
+\textcolor{vertFK}{\textbf{FK}} : code\_catégorie $\to$ CATÉGORIE(code) \\
+\textcolor{vertFK}{\textbf{FK}} : code\_responsable $\to$ ÉTUDIANT(code) \\
+\textbf{UQ} : code\_responsable (RG3)} \\ \hline
+\textbf{ADHÉSION} &
+\makecell[l]{\texttt{\textcolor{vertFK}{\textbf{\#code\_étudiant}}, \textcolor{vertFK}{\textbf{\#numéro\_club}}, date\_demande, statut}\\
+\textcolor{rougePK}{\textbf{PK}} : (code\_étudiant, numéro\_club) \\
+\textcolor{vertFK}{\textbf{FK}} : code\_étudiant $\to$ ÉTUDIANT(code) \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_club $\to$ CLUB(numéro) \\
+\textbf{ENUM} : statut $\in$ \{en\_attente, acceptee, refusee\}, défaut en\_attente} \\ \hline
+\textbf{SALLE} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{numéro}}, nom, capacité}\\
+\textcolor{rougePK}{\textbf{PK}} : numéro \\
+\textbf{CHECK} : capacité $>$ 0} \\ \hline
+\textbf{ÉVÉNEMENT} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{numéro}}, titre, date, heure\_début, heure\_fin,}\\
+\texttt{nombre\_places, \textcolor{vertFK}{\textbf{\#numéro\_club}}, \textcolor{vertFK}{\textbf{\#numéro\_salle}}}\\
+\textcolor{rougePK}{\textbf{PK}} : numéro \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_club $\to$ CLUB(numéro) \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_salle $\to$ SALLE(numéro) \\
+\textbf{CHECK} : nombre\_places $>$ 0 \\
+\textbf{CHECK} : heure\_fin $>$ heure\_début} \\ \hline
+\textbf{INSCRIPTION} &
+\makecell[l]{\texttt{\textcolor{vertFK}{\textbf{\#code\_étudiant}}, \textcolor{vertFK}{\textbf{\#numéro\_événement}},}\\
+\texttt{date\_inscription, présent}\\
+\textcolor{rougePK}{\textbf{PK}} : (code\_étudiant, numéro\_événement) \\
+\textcolor{vertFK}{\textbf{FK}} : code\_étudiant $\to$ ÉTUDIANT(code) \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_événement $\to$ ÉVÉNEMENT(numéro) \\
+\texttt{présent} : BOOLEAN NULL \textit{(non encore noté)}} \\ \hline
+\textbf{SPONSOR} &
+\makecell[l]{\texttt{\textcolor{rougePK}{\textbf{numéro}}, nom, téléphone, email}\\
+\textcolor{rougePK}{\textbf{PK}} : numéro} \\ \hline
+\textbf{FINANCEMENT} &
+\makecell[l]{\texttt{\textcolor{vertFK}{\textbf{\#numéro\_sponsor}}, \textcolor{vertFK}{\textbf{\#numéro\_événement}}, montant}\\
+\textcolor{rougePK}{\textbf{PK}} : (numéro\_sponsor, numéro\_événement) \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_sponsor $\to$ SPONSOR(numéro) \\
+\textcolor{vertFK}{\textbf{FK}} : numéro\_événement $\to$ ÉVÉNEMENT(numéro) \\
+\textbf{CHECK} : montant $>$ 0} \\ \hline
+\end{tabularx}
+\end{center}
+\noindent\textit{\textcolor{rougePK}{\textbf{PK}} = clé primaire ;
+\textcolor{vertFK}{\textbf{FK}} = clé étrangère ;
+\textbf{UQ} = contrainte d'unicité ;
+\texttt{\#} = attribut en clé étrangère.}
+
+\smallskip
+\noindent\textbf{Remarque (ADHÉSION) :} la clé primaire
+\texttt{(code\_étudiant, numéro\_club)} autorise une seule demande par couple
+étudiant/club : après un refus, l'étudiant ne peut pas redemander. Pour
+autoriser une nouvelle demande, il faudrait ajouter \texttt{date\_demande}
+à la clé ou utiliser une clé de substitution.
+
+\newpage
+\subsection{Règles de passage MCD $\to$ MLD}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|l|c|X|}
+\hline
+\rowcolor{bleuClair}
+\textbf{Association} & \textbf{Type} & \textbf{Traduction MLD} \\ \hline
+APPARTENIR (1,1)--(0,n)         & 1:N & FK \texttt{code\_filière} dans ÉTUDIANT \\ \hline
+RELEVER (1,1)--(0,n)            & 1:N & FK \texttt{code\_catégorie} dans CLUB \\ \hline
+DIRIGER (0,1)--(1,1)            & 1:1 & FK \texttt{code\_responsable} dans CLUB + UNIQUE \\ \hline
+ORGANISER (1,1)--(0,n)          & 1:N & FK \texttt{numéro\_club} dans ÉVÉNEMENT \\ \hline
+SE\_DÉROULER (1,1)--(0,n)       & 1:N & FK \texttt{numéro\_salle} dans ÉVÉNEMENT \\ \hline
+DEMANDER\_ADHÉSION (0,n)--(0,n) & N:M & Table \textbf{ADHÉSION} (PK composite) \\ \hline
+INSCRIRE (0,n)--(0,n)           & N:M & Table \textbf{INSCRIPTION} (PK composite) \\ \hline
+FINANCER (0,n)--(0,n)           & N:M & Table \textbf{FINANCEMENT} (PK composite) \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsection{Traduction des règles de gestion}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|c|X|}
+\hline
+\rowcolor{bleuClair}\textbf{RG} & \textbf{Contrainte MLD / implémentation} \\ \hline
+RG1  & \texttt{ÉTUDIANT.code\_filière} NOT NULL (FK vers FILIÈRE) \\ \hline
+Auth. & \texttt{ÉTUDIANT.email} UNIQUE (identifiant de connexion) \\ \hline
+RG2  & \texttt{CLUB.code\_catégorie} NOT NULL \\ \hline
+RG3  & \texttt{CLUB.code\_responsable} NOT NULL + UNIQUE \\ \hline
+RG4  & PK composite \texttt{(code\_étudiant, numéro\_club)} ; \texttt{statut} ENUM \\ \hline
+RG5  & Membre = \texttt{ADHÉSION.statut = 'acceptee'} : vue \texttt{MEMBRE\_CLUB} (\S\,\ref{sec:vue}) \\ \hline
+RG6  & \texttt{ÉVÉNEMENT.numéro\_club} et \texttt{numéro\_salle} NOT NULL \\ \hline
+RG7  & Trigger BEFORE INSERT/UPDATE : \texttt{nombre\_places $\le$ SALLE.capacité} \\ \hline
+RG8  & Trigger BEFORE INSERT/UPDATE : pas de chevauchement \texttt{(date, heure\_début, heure\_fin)} dans la même salle \\ \hline
+RG9  & PK composite \texttt{(code\_étudiant, numéro\_événement)} \\ \hline
+RG10 & Transaction PHP : \texttt{SELECT \ldots{} FOR UPDATE} sur l'événement, puis \texttt{TIMESTAMP(date, heure\_début) $>$ NOW()} et \texttt{COUNT(INSCRIPTION) $<$ nombre\_places} (\S\,\ref{sec:rg10}) \\ \hline
+RG11 & Vérification PHP : annulation si \texttt{TIMESTAMP(date, heure\_début) $>$ NOW() + INTERVAL 1 DAY} \\ \hline
+RG12 & \texttt{INSCRIPTION.présent} BOOLEAN NULL, mis à jour après l'événement \\ \hline
+RG13 & Table \textbf{FINANCEMENT} avec PK composite + \texttt{montant} \\ \hline
+RG14 & Vérification PHP : \texttt{CLUB.code\_responsable = étudiant connecté} \\ \hline
+RG15 & Table \textbf{ADMINISTRATEUR} distincte de ÉTUDIANT \\ \hline
+\end{tabularx}
+\end{center}
+
+% ===================== SECTION 3 : SQL =====================
+\newpage
+\section{Script SQL de création}
+
+\subsection{Création des tables}
+\noindent\textit{Version minimale : MySQL 8.0.16 (les \texttt{CHECK} sont ignorés avant).}
+\begin{lstlisting}
+CREATE DATABASE IF NOT EXISTS clubs_etudiants
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE clubs_etudiants;
+
+CREATE TABLE FILIERE (
+  code    VARCHAR(10)  PRIMARY KEY,
+  libelle VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE CATEGORIE (
+  code    VARCHAR(10)  PRIMARY KEY,
+  libelle VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE ETUDIANT (
+  code         VARCHAR(20)  PRIMARY KEY,
+  nom          VARCHAR(50)  NOT NULL,
+  prenom       VARCHAR(50)  NOT NULL,
+  email        VARCHAR(100) NOT NULL UNIQUE,
+  mot_de_passe VARCHAR(255) NOT NULL,
+  code_filiere VARCHAR(10)  NOT NULL,
+  CONSTRAINT fk_etudiant_filiere
+    FOREIGN KEY (code_filiere) REFERENCES FILIERE(code)
+);
+
+CREATE TABLE ADMINISTRATEUR (
+  identifiant  VARCHAR(50)  PRIMARY KEY,
+  mot_de_passe VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE CLUB (
+  numero           INT AUTO_INCREMENT PRIMARY KEY,
+  nom              VARCHAR(100) NOT NULL,
+  description      TEXT,
+  date_creation    DATE         NOT NULL,
+  code_categorie   VARCHAR(10)  NOT NULL,
+  code_responsable VARCHAR(20)  NOT NULL UNIQUE,
+  CONSTRAINT fk_club_categorie
+    FOREIGN KEY (code_categorie) REFERENCES CATEGORIE(code),
+  CONSTRAINT fk_club_responsable
+    FOREIGN KEY (code_responsable) REFERENCES ETUDIANT(code)
+);
+
+CREATE TABLE ADHESION (
+  code_etudiant VARCHAR(20) NOT NULL,
+  numero_club   INT         NOT NULL,
+  date_demande  DATE        NOT NULL,
+  statut        ENUM('en_attente','acceptee','refusee')
+                NOT NULL DEFAULT 'en_attente',
+  PRIMARY KEY (code_etudiant, numero_club),
+  CONSTRAINT fk_adhesion_etudiant
+    FOREIGN KEY (code_etudiant) REFERENCES ETUDIANT(code),
+  CONSTRAINT fk_adhesion_club
+    FOREIGN KEY (numero_club) REFERENCES CLUB(numero)
+);
+
+CREATE TABLE SALLE (
+  numero   INT AUTO_INCREMENT PRIMARY KEY,
+  nom      VARCHAR(100) NOT NULL,
+  capacite INT          NOT NULL CHECK (capacite > 0)
+);
+
+CREATE TABLE EVENEMENT (
+  numero        INT AUTO_INCREMENT PRIMARY KEY,
+  titre         VARCHAR(200) NOT NULL,
+  date          DATE         NOT NULL,
+  heure_debut   TIME         NOT NULL,
+  heure_fin     TIME         NOT NULL,
+  nombre_places INT          NOT NULL CHECK (nombre_places > 0),
+  numero_club   INT          NOT NULL,
+  numero_salle  INT          NOT NULL,
+  CONSTRAINT fk_evenement_club
+    FOREIGN KEY (numero_club) REFERENCES CLUB(numero),
+  CONSTRAINT fk_evenement_salle
+    FOREIGN KEY (numero_salle) REFERENCES SALLE(numero),
+  CONSTRAINT chk_heures CHECK (heure_fin > heure_debut)
+);
+
+CREATE TABLE INSCRIPTION (
+  code_etudiant    VARCHAR(20) NOT NULL,
+  numero_evenement INT         NOT NULL,
+  date_inscription DATE        NOT NULL,
+  present          BOOLEAN     NULL DEFAULT NULL,
+  PRIMARY KEY (code_etudiant, numero_evenement),
+  CONSTRAINT fk_inscription_etudiant
+    FOREIGN KEY (code_etudiant) REFERENCES ETUDIANT(code),
+  CONSTRAINT fk_inscription_evenement
+    FOREIGN KEY (numero_evenement) REFERENCES EVENEMENT(numero)
+);
+
+CREATE TABLE SPONSOR (
+  numero    INT AUTO_INCREMENT PRIMARY KEY,
+  nom       VARCHAR(100) NOT NULL,
+  telephone VARCHAR(20),
+  email     VARCHAR(100)
+);
+
+CREATE TABLE FINANCEMENT (
+  numero_sponsor   INT NOT NULL,
+  numero_evenement INT NOT NULL,
+  montant          DECIMAL(10,2) NOT NULL CHECK (montant > 0),
+  PRIMARY KEY (numero_sponsor, numero_evenement),
+  CONSTRAINT fk_financement_sponsor
+    FOREIGN KEY (numero_sponsor) REFERENCES SPONSOR(numero),
+  CONSTRAINT fk_financement_evenement
+    FOREIGN KEY (numero_evenement) REFERENCES EVENEMENT(numero)
+);
+\end{lstlisting}
+
+\subsection{Triggers pour RG7 et RG8}
+\begin{lstlisting}
+DELIMITER $$
+
+-- RG7 : nombre de places <= capacite de la salle
+CREATE TRIGGER trg_evenement_capacite_ins
+BEFORE INSERT ON EVENEMENT
+FOR EACH ROW
+BEGIN
+  DECLARE cap INT;
+  SELECT capacite INTO cap FROM SALLE WHERE numero = NEW.numero_salle;
+  IF NEW.nombre_places > cap THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'RG7 : le nombre de places depasse la capacite';
+  END IF;
+END$$
+
+CREATE TRIGGER trg_evenement_capacite_upd
+BEFORE UPDATE ON EVENEMENT
+FOR EACH ROW
+BEGIN
+  DECLARE cap INT;
+  SELECT capacite INTO cap FROM SALLE WHERE numero = NEW.numero_salle;
+  IF NEW.nombre_places > cap THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'RG7 : le nombre de places depasse la capacite';
+  END IF;
+END$$
+
+-- RG8 : pas de chevauchement dans la meme salle
+CREATE TRIGGER trg_evenement_chevauchement_ins
+BEFORE INSERT ON EVENEMENT
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM EVENEMENT e
+    WHERE e.numero_salle = NEW.numero_salle
+      AND e.date = NEW.date
+      AND e.heure_debut < NEW.heure_fin
+      AND e.heure_fin   > NEW.heure_debut
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'RG8 : la salle est deja occupee';
+  END IF;
+END$$
+
+CREATE TRIGGER trg_evenement_chevauchement_upd
+BEFORE UPDATE ON EVENEMENT
+FOR EACH ROW
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM EVENEMENT e
+    WHERE e.numero_salle = NEW.numero_salle
+      AND e.date = NEW.date
+      AND e.numero <> NEW.numero
+      AND e.heure_debut < NEW.heure_fin
+      AND e.heure_fin   > NEW.heure_debut
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'RG8 : la salle est deja occupee';
+  END IF;
+END$$
+
+DELIMITER ;
+\end{lstlisting}
+
+\subsection{Vue pour RG5 (membres d'un club)}\label{sec:vue}
+\begin{lstlisting}
+CREATE OR REPLACE VIEW MEMBRE_CLUB AS
+SELECT a.numero_club,
+       e.code AS code_etudiant,
+       e.nom, e.prenom,
+       a.date_demande
+FROM ADHESION a
+JOIN ETUDIANT e ON e.code = a.code_etudiant
+WHERE a.statut = 'acceptee';
+\end{lstlisting}
+
+\subsection{Inscription transactionnelle (RG10)}\label{sec:rg10}
+Le verrou \texttt{FOR UPDATE} évite que deux inscriptions simultanées
+dépassent \texttt{nombre\_places}.
+\begin{lstlisting}
+START TRANSACTION;
+
+-- verrouille la ligne de l'evenement
+SELECT nombre_places, TIMESTAMP(date, heure_debut) AS debut
+FROM EVENEMENT WHERE numero = :ev FOR UPDATE;
+
+SELECT COUNT(*) AS inscrits
+FROM INSCRIPTION WHERE numero_evenement = :ev;
+
+-- cote PHP : si debut > NOW() et inscrits < nombre_places
+INSERT INTO INSCRIPTION (code_etudiant, numero_evenement, date_inscription)
+VALUES (:etu, :ev, CURDATE());
+
+COMMIT;  -- sinon : ROLLBACK
+\end{lstlisting}
+
+% ===================== SECTION 4 : RÉCAP =====================
+\section{Récapitulatif final}
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\linewidth}{|>{\bfseries}l|X|}
+\hline
+\rowcolor{bleuClair}\textbf{Élément} & \textbf{Contenu} \\ \hline
+Entités & ÉTUDIANT, FILIÈRE, CATÉGORIE, CLUB, ÉVÉNEMENT, SALLE, SPONSOR, ADMINISTRATEUR \\ \hline
+Associations N:M & ADHÉSION, INSCRIPTION, FINANCEMENT \\ \hline
+Associations 1:N & APPARTENIR, RELEVER, ORGANISER, SE\_DÉROULER \\ \hline
+Association 1:1 & DIRIGER (FK + UNIQUE dans CLUB) \\ \hline
+Tables & 11 (8 issues des entités + 3 issues des associations N:M) \\ \hline
+Clés étrangères & 11 au total (voir MLD) \\ \hline
+Contraintes d'intégrité & UNIQUE (email, responsable), CHECK (capacité, places, heures, montant), ENUM (statut), PK composites \\ \hline
+Triggers & RG7 (capacité), RG8 (chevauchement salle) : 4 triggers \\ \hline
+Vue & \texttt{MEMBRE\_CLUB} (RG5) \\ \hline
+Vérifications PHP & RG10 (places restantes, date, transaction), RG11 (annulation), RG14 (droits responsable) \\ \hline
+Prérequis & MySQL $\ge$ 8.0.16 \\ \hline
+\end{tabularx}
+\end{center}
+
+\vfill
+\begin{center}
+\small\itshape\color{gray}
+ENSAM Meknès — Projet 2026-2027 — MCD \& MLD\\
+Gestion des clubs étudiants et de leurs événements
+\end{center}
+
+\end{document}
