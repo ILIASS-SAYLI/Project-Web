@@ -15,7 +15,7 @@ USE clubs_ensam_v2;
 -- 1. TABLES
 -- ---------------------------------------------------------------------
 
--- RG1
+
 CREATE TABLE filiere (
     code_filiere  VARCHAR(10)  NOT NULL,
     libelle       VARCHAR(100) NOT NULL,
