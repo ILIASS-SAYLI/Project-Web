@@ -14,6 +14,20 @@ function evenement_du_club(int $num, int $nc): bool
     return (bool) q('SELECT 1 FROM evenement WHERE num_evenement = ? AND num_club = ?', [$num, $nc])->fetch();
 }
 
+// Verrouiller la fiche avant de contrôler les clubs qui utilisent ce sponsor.
+function verifier_sponsor(int $id, int $club): void
+{
+    if (!q('SELECT 1 FROM sponsor WHERE num_sponsor = ? FOR UPDATE', [$id])->fetchColumn()) {
+        db()->rollBack();
+        repondre([], ['Sponsor introuvable.']);
+    }
+    if (q('SELECT 1 FROM financement f JOIN evenement e ON e.num_evenement = f.num_evenement
+           WHERE f.num_sponsor = ? AND e.num_club <> ? LIMIT 1', [$id, $club])->fetchColumn()) {
+        db()->rollBack();
+        repondre([], ['RG14 : ce sponsor finance un autre club. Sa fiche est protégée.']);
+    }
+}
+
 if (is_post()) {
     check_csrf();
     $action = post('action');
@@ -26,8 +40,11 @@ if (is_post()) {
         if (!$errors) {
             try {
                 if ($sp['num_sponsor'] !== '') {
+                    db()->beginTransaction();
+                    verifier_sponsor((int) filter_var($sp['num_sponsor'], FILTER_VALIDATE_INT), $nc);
                     q('UPDATE sponsor SET nom = ?, telephone = ?, email = ? WHERE num_sponsor = ?',
                       [$sp['nom'], $sp['telephone'], $sp['email'], (int) $sp['num_sponsor']]);
+                    db()->commit();
                     flash('success', 'Sponsor modifié.');
                 } else {
                     q('INSERT INTO sponsor (nom, telephone, email) VALUES (?, ?, ?)', [$sp['nom'], $sp['telephone'], $sp['email']]);
@@ -35,6 +52,7 @@ if (is_post()) {
                 }
                 terminer();
             } catch (PDOException $e) {
+                if (db()->inTransaction()) db()->rollBack();
                 $errors[] = $e->errorInfo[1] == 1062 ? 'Un sponsor porte déjà ce nom.' : db_error($e);
             }
         }
@@ -54,7 +72,7 @@ if (is_post()) {
             terminer();
         }
     } elseif ($action === 'supprimer_financement') {
-        $s = (int) post('num_sponsor');
+        $s = (int) filter_var(post('num_sponsor'), FILTER_VALIDATE_INT);
         $ev = (int) post('num_evenement');
         if (!evenement_du_club($ev, $nc)) {
             flash('error', 'RG14 : cet événement n\'appartient pas à votre club.');
@@ -64,11 +82,15 @@ if (is_post()) {
         }
         terminer();
     } elseif ($action === 'supprimer_sponsor') {
-        $s = (int) post('num_sponsor');
+        $s = (int) filter_var(post('num_sponsor'), FILTER_VALIDATE_INT);
         try {
+            db()->beginTransaction();
+            verifier_sponsor($s, $nc);
             q('DELETE FROM sponsor WHERE num_sponsor = ?', [$s]);
+            db()->commit();
             flash('success', 'Sponsor supprimé.');
         } catch (PDOException $e) {
+            if (db()->inTransaction()) db()->rollBack();
             flash('error', 'Ce sponsor finance encore au moins un événement : supprimez d\'abord ses financements.');
         }
         terminer();
@@ -80,13 +102,16 @@ if (!is_post() && ($edit = filter_var($_GET['edit'] ?? '', FILTER_VALIDATE_INT))
     $sp = q('SELECT num_sponsor, nom, telephone, email FROM sponsor WHERE num_sponsor = ?', [$edit])->fetch() ?: $sp;
 }
 
-$sponsors = q('SELECT s.*, (SELECT COUNT(*) FROM financement f WHERE f.num_sponsor = s.num_sponsor) AS nb
-               FROM sponsor s ORDER BY s.nom')->fetchAll();
+$sponsors = q('SELECT s.*, NOT EXISTS (
+                   SELECT 1 FROM financement f JOIN evenement e ON e.num_evenement = f.num_evenement
+                   WHERE f.num_sponsor = s.num_sponsor AND e.num_club <> ?
+               ) AS modifiable, (SELECT COUNT(*) FROM financement f WHERE f.num_sponsor = s.num_sponsor) AS nb
+               FROM sponsor s ORDER BY s.nom', [$nc])->fetchAll();
 $evenements = q('SELECT num_evenement, titre, date_evenement FROM evenement WHERE num_club = ? ORDER BY date_evenement DESC', [$nc])->fetchAll();
 $financements = q('SELECT f.num_sponsor, f.num_evenement, f.montant, s.nom AS sponsor, e.titre, e.date_evenement
                    FROM financement f JOIN sponsor s ON s.num_sponsor = f.num_sponsor
                    JOIN evenement e ON e.num_evenement = f.num_evenement
                    WHERE e.num_club = ? ORDER BY e.date_evenement DESC, s.nom', [$nc])->fetchAll();
-$total = array_sum(array_column($financements, 'montant'));
+
 
 repondre(['sp' => $sp, 'sponsors' => $sponsors, 'evenements' => $evenements, 'financements' => $financements], $errors ?? []);

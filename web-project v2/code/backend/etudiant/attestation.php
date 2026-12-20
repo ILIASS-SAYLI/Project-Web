@@ -17,8 +17,9 @@ $row = $num ? q('SELECT et.nom, et.prenom, f.libelle AS filiere, e.titre, e.date
                 [user()['code'], $num])->fetch() : null;
 
 if (!$row) {
-    flash('error', 'Attestation indisponible : vous n\'avez pas été noté présent à cet événement.');
-    terminer();
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit('Attestation indisponible. Votre présence à cet événement n’a pas été confirmée.');
 }
 
 $pdf = new ClubPDF('Attestation de participation');

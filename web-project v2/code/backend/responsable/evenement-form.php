@@ -12,6 +12,10 @@ if ($id) {
         flash('error', 'RG14 : cet événement n\'appartient pas à votre club.');
         terminer();
     }
+    if (strtotime($ev['date_evenement'] . ' ' . $ev['heure_debut']) <= time()) {
+        flash('error', 'Un événement déjà commencé ne peut plus être modifié.');
+        terminer();
+    }
     $ev['heure_debut'] = heure($ev['heure_debut']);
     $ev['heure_fin'] = heure($ev['heure_fin']);
     $inscrits = (int) q('SELECT COUNT(*) FROM inscription WHERE num_evenement = ?', [$id])->fetchColumn();
@@ -29,8 +33,8 @@ if (is_post()) {
     if ($ev['titre'] === '' || mb_strlen($ev['titre']) > 150) $errors[] = 'Le titre est obligatoire (150 caractères au maximum).';
     if (!valid_date($ev['date_evenement'])) {
         $errors[] = 'La date est invalide.';
-    } elseif (!$id && strtotime($ev['date_evenement'] . ' ' . $ev['heure_debut']) <= time()) {
-        $errors[] = 'La date d\'un nouvel événement ne peut pas être déjà passée.';
+    } elseif (valid_time($ev['heure_debut']) && strtotime($ev['date_evenement'] . ' ' . $ev['heure_debut']) <= time()) {
+        $errors[] = 'Le début de l’événement doit être dans le futur.';
     }
     if (!valid_time($ev['heure_debut']) || !valid_time($ev['heure_fin'])) {
         $errors[] = 'Les heures de début et de fin sont obligatoires (format HH:MM).';
@@ -70,6 +74,15 @@ if (is_post()) {
             // Verrou commun à toutes les réservations de cette salle.
             q('SELECT capacite FROM salle WHERE num_salle = ? FOR UPDATE', [$salle['num_salle']]);
             if ($id) {
+                // Revérifier après l'attente du verrou pour éviter une modification tardive.
+                $modifiable = q('SELECT 1 FROM evenement WHERE num_evenement = ? AND num_club = ?
+                                 AND TIMESTAMP(date_evenement, heure_debut) > NOW()
+                                 AND TIMESTAMP(?, ?) > NOW() FOR UPDATE',
+                                 [$id, $club['num_club'], $ev['date_evenement'], $ev['heure_debut']])->fetchColumn();
+                if (!$modifiable) {
+                    db()->rollBack();
+                    repondre([], ['Événement indisponible ou déjà commencé.']);
+                }
                 q('UPDATE evenement SET titre = ?, date_evenement = ?, heure_debut = ?, heure_fin = ?, nb_places = ?, num_salle = ?
                    WHERE num_evenement = ? AND num_club = ?', [...$params, $id, $club['num_club']]);
                 flash('success', 'Événement modifié.');

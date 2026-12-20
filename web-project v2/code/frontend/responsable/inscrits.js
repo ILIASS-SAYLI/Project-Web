@@ -1,11 +1,11 @@
 const fichier = 'responsable/inscrits.php';
 charger(fichier, donnees => {
     const ev = donnees.ev;
-    parId('titre').textContent = ev.titre + ' · ' + ev.date_evenement + ' · ' + ev.salle;
+    parId('titre').textContent = ev.titre + ' · ' + dateFr(ev.date_evenement) + ' · ' + ev.salle;
     parId('pdf').href = backend + 'responsable/liste-inscrits.php?id=' + ev.num_evenement;
     parId('valider').hidden = !ev.termine;
     for (const i of donnees.rows) {
-        const cellule = ligne('liste', [i.code_etudiant, i.nom, i.prenom, i.filiere, i.date_inscription]);
+        const cellule = ligne('liste', [i.code_etudiant, i.nom, i.prenom, i.filiere, dateFr(i.date_inscription)]);
         if (!ev.termine) {
             cellule.textContent = 'Après la fin';
             continue;

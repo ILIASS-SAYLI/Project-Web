@@ -14,7 +14,7 @@ charger('admin/statistiques.php', donnees => {
     graphique('filieres', donnees.parFiliere);
     graphique('categories', donnees.parCategorie);
     for (const e of donnees.parEvenement) {
-        const total = ligne('liste', [e.titre, e.club, e.date_evenement, e.nb_sponsors]);
+        const total = ligne('liste', [e.titre, e.club, dateFr(e.date_evenement), e.nb_sponsors]);
         total.textContent = e.total + ' DH';
     }
 });

@@ -4,7 +4,7 @@ charger('etudiant/evenements.php', donnees => {
     parId('recherche').elements.tous.checked = parametres.has('tous');
     for (const e of donnees.evenements) {
         const horaire = e.heure_debut.slice(0,5) + ' – ' + e.heure_fin.slice(0,5);
-        const actions = ligne('liste', [e.titre, e.club, e.date_evenement, horaire, e.salle, e.restantes]);
+        const actions = ligne('liste', [e.titre, e.club, dateFr(e.date_evenement), horaire, e.salle, e.restantes]);
         if (e.inscrit && e.annulable) bouton(actions, 'Annuler', () => {
             if (confirm('Annuler cette inscription ?')) envoyer('etudiant/inscription.php', {action:'annuler', num_evenement:e.num_evenement});
         });

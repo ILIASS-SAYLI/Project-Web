@@ -61,6 +61,11 @@ parId('sortir').onclick = () => envoyer('logout.php', {}, '../connexion.html');
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
 // textContent garde les textes de la base séparés du code HTML.
+// Les champs de formulaire conservent le format ISO de MySQL.
+function dateFr(date) {
+    return date.split('-').reverse().join('/');
+}
+
 function ligne(tableau, valeurs) {
     const ligne = parId(tableau).insertRow();
     for (const valeur of valeurs) ligne.insertCell().textContent = valeur ?? '—';

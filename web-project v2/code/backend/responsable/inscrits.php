@@ -19,11 +19,9 @@ if (is_post()) {
     } else {
         $presences = $_POST['presence'] ?? [];
         $st = db()->prepare('UPDATE inscription SET presence = ? WHERE num_evenement = ? AND code_etudiant = ?');
-        $n = 0;
         foreach ($presences as $code => $val) {
             if ($val === '1' || $val === '0') {
                 $st->execute([(int) $val, $id, (string) $code]);
-                $n += $st->rowCount();
             }
         }
         flash('success', 'Présences enregistrées.');

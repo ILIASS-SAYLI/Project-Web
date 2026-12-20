@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 : "${MYSQLHOST:?}" "${MYSQLPORT:?}" "${MYSQLDATABASE:?}" "${MYSQLUSER:?}" "${MYSQLPASSWORD:?}"
+# Le nom est inséré comme identifiant SQL dans GRANT.
+case "$MYSQLDATABASE" in
+    *[!a-zA-Z0-9_-]*) echo "Nom de base invalide" >&2; exit 1 ;;
+esac
 export MYSQL_PWD="$MYSQLPASSWORD"
 sql() {
     mysql --skip-ssl --protocol=tcp -h "$MYSQLHOST" -P "$MYSQLPORT" -u "$MYSQLUSER" -D "$MYSQLDATABASE" -N -B "$@"
@@ -34,7 +38,7 @@ app_password=$(php -r 'echo bin2hex(random_bytes(24));')
 sql <<SQL
 CREATE USER IF NOT EXISTS 'clubs_app'@'%' IDENTIFIED BY '$app_password';
 ALTER USER 'clubs_app'@'%' IDENTIFIED BY '$app_password';
-GRANT SELECT, INSERT, UPDATE, DELETE ON clubs.* TO 'clubs_app'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON \`$MYSQLDATABASE\`.* TO 'clubs_app'@'%';
 SQL
 unset MANAGER_SECRET MYSQL_PWD ADMIN_SECRET STUDENT_SECRET
 export MYSQLUSER=clubs_app

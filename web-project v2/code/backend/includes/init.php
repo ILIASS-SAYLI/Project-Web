@@ -8,6 +8,16 @@ require_once __DIR__ . '/../config.php';
 session_start(['use_strict_mode' => true, 'cookie_httponly' => true, 'cookie_samesite' => 'Lax']);
 header('Cache-Control: no-store');
 
+// Dernier recours pour les erreurs SQL sans traitement spécifique.
+set_exception_handler(function (Throwable $erreur): void {
+    if (!$erreur instanceof PDOException) throw $erreur;
+    if (db()->inTransaction()) db()->rollBack();
+    error_log('Erreur SQL ' . $erreur->getCode());
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['erreurs' => [db_error($erreur)], 'messages' => [],
+                      'utilisateur' => user(), 'club' => null, 'csrf' => csrf_token()]);
+});
+
 /* ---------- Connexion PDO ---------- */
 function db(): PDO
 {
