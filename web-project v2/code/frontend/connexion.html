@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion | Clubs ENSAM</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="connexion.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="brand"><img src="assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div></header>
+<main class="container">
+  <section class="connexion">
+    <h1>Connexion</h1>
+    <p id="message" role="alert"></p>
+    <form class="boite" method="post" action="../backend/connexion.php">
+      <label for="role">Je suis</label>
+      <select id="role" name="role">
+        <option value="etudiant">Étudiant ou responsable</option>
+        <option value="admin">Administrateur</option>
+      </select>
+      <label for="identifiant">E-mail ou identifiant administrateur</label>
+      <input id="identifiant" type="text" name="identifiant" autocomplete="username" required>
+      <label for="mot_de_passe">Mot de passe</label>
+      <input id="mot_de_passe" type="password" name="mot_de_passe" autocomplete="current-password" required>
+      <button disabled>Se connecter</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

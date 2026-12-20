@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Événement | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="evenement-form.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../etudiant/index.html">Mon espace</a>
+    <a href="../etudiant/clubs.html">Clubs</a>
+    <a href="../etudiant/evenements.html">Événements</a>
+    <span id="gestion" hidden><strong>Mon club</strong>
+    <a href="../responsable/adhesions.html">Demandes</a>
+    <a href="../responsable/evenements.html">Événements du club</a>
+    <a href="../responsable/sponsors.html">Sponsors</a>
+    </span>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Événement</h1>
+    <form class="card" method="post" id="fiche">
+      <h2>Ajouter ou modifier</h2>
+      <div class="form-grid">
+        <label>Titre<input name="titre" type="text" maxlength="150" required></label>
+        <label>Date<input name="date_evenement" type="date" required></label>
+        <label>Début<input name="heure_debut" type="time" required></label>
+        <label>Fin<input name="heure_fin" type="time" required></label>
+        <label>Salle<select name="num_salle" id="num_salle" required><option value="">Choisir…</option></select></label>
+        <label>Places<input name="nb_places" type="number" min="1" required></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn">Enregistrer</button>
+        <a href="evenements.html">Annuler</a>
+      </div>
+    </form>
+
+  </div>
+</main>
+</body>
+</html>

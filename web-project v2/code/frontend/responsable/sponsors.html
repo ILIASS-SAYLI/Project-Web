@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sponsors et versements | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="sponsors.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../etudiant/index.html">Mon espace</a>
+    <a href="../etudiant/clubs.html">Clubs</a>
+    <a href="../etudiant/evenements.html">Événements</a>
+    <span id="gestion" hidden><strong>Mon club</strong>
+    <a href="../responsable/adhesions.html">Demandes</a>
+    <a href="../responsable/evenements.html">Événements du club</a>
+    <a href="../responsable/sponsors.html">Sponsors</a>
+    </span>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Sponsors et versements</h1>
+    <form class="card" method="post" id="sponsor">
+      <h2>Fiche du sponsor</h2>
+      <div class="form-grid">
+        <input type="hidden" name="num_sponsor">
+        <label>Nom<input name="nom" type="text" maxlength="100" required></label>
+        <label>Téléphone<input name="telephone" type="tel" minlength="8" maxlength="20" required></label>
+        <label>E-mail<input name="email" type="email" required></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn">Enregistrer</button>
+        <a href="?">Annuler</a>
+      </div>
+    </form>
+    <form class="card" method="post" id="versement">
+      <h2>Enregistrer ou remplacer un montant</h2>
+      <div class="form-grid">
+        <label>Sponsor<select name="num_sponsor" id="num_sponsor" required><option value="">Choisir…</option></select></label>
+        <label>Événement<select name="num_evenement" id="num_evenement" required><option value="">Choisir…</option></select></label>
+        <label>Montant total en DH<input name="montant" type="number" min="0.01" step="0.01" required></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn">Enregistrer</button>
+        <a href="?">Annuler</a>
+      </div>
+    </form>
+    <section class="card table-wrap">
+      <h2>Versements du club</h2>
+      <table>
+        <thead><tr><th>Sponsor</th><th>Événement</th><th>Montant</th><th>Action</th></tr></thead>
+        <tbody id="financements"></tbody>
+      </table>
+    </section>
+    <section class="card table-wrap">
+      <h2>Annuaire des sponsors</h2>
+      <table>
+        <thead><tr><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>Actions</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

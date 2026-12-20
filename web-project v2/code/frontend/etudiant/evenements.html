@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rechercher un événement | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="evenements.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../etudiant/index.html">Mon espace</a>
+    <a href="../etudiant/clubs.html">Clubs</a>
+    <a href="../etudiant/evenements.html">Événements</a>
+    <span id="gestion" hidden><strong>Mon club</strong>
+    <a href="../responsable/adhesions.html">Demandes</a>
+    <a href="../responsable/evenements.html">Événements du club</a>
+    <a href="../responsable/sponsors.html">Sponsors</a>
+    </span>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Rechercher un événement</h1>
+    <form class="card search-bar" method="get" id="recherche">
+      <label>Titre <input type="text" name="titre"></label>
+      <label>Club <select id="club" name="club"><option value="">Tous</option></select></label>
+      <label>Date <input type="date" name="date"></label>
+      <label><input type="checkbox" name="tous" value="1"> Inclure les événements passés</label>
+      <button class="btn">Rechercher</button><a href="evenements.html">Effacer</a>
+    </form>
+    <section class="card table-wrap">
+      
+      <table>
+        <thead><tr><th>Événement</th><th>Club</th><th>Date</th><th>Horaire</th><th>Salle</th><th>Places restantes</th><th>Action</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

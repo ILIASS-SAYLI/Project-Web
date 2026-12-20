@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Étudiants | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="etudiants.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../admin/statistiques.html">Statistiques</a>
+    <a href="../admin/etudiants.html">Étudiants</a>
+    <a href="../admin/filieres.html">Filières</a>
+    <a href="../admin/categories.html">Catégories</a>
+    <a href="../admin/clubs.html">Clubs</a>
+    <a href="../admin/salles.html">Salles</a>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Étudiants</h1>
+    <p id="aide"></p>
+    <form class="card" method="post" id="fiche">
+      <h2>Ajouter ou modifier</h2>
+      <div class="form-grid">
+        <input type="hidden" name="ancien">
+        <label>Code ENSAM<input name="code_etudiant" type="text" pattern="[A-Za-z0-9]{4,15}" required></label>
+        <label>Nom<input name="nom" type="text" maxlength="50" required></label>
+        <label>Prénom<input name="prenom" type="text" maxlength="50" required></label>
+        <label>E-mail<input name="email" type="email" required></label>
+        <label>Filière<select name="code_filiere" id="code_filiere" required><option value="">Choisir…</option></select></label>
+        <label>Mot de passe (8 caractères minimum, lettre et chiffre)<input name="mot_de_passe" type="password" minlength="8" required></label>
+        <label>Confirmation<input name="mot_de_passe2" type="password" required></label>
+      </div>
+      <div class="form-actions">
+        <button class="btn">Enregistrer</button>
+        <a href="?">Annuler</a>
+      </div>
+    </form>
+    <section class="card table-wrap">
+      
+      <table>
+        <thead><tr><th>Code</th><th>Nom</th><th>Prénom</th><th>E-mail</th><th>Filière</th><th>Club dirigé</th><th>Actions</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

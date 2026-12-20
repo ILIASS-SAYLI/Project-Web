@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Statistiques | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="statistiques.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../admin/statistiques.html">Statistiques</a>
+    <a href="../admin/etudiants.html">Étudiants</a>
+    <a href="../admin/filieres.html">Filières</a>
+    <a href="../admin/categories.html">Catégories</a>
+    <a href="../admin/clubs.html">Clubs</a>
+    <a href="../admin/salles.html">Salles</a>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Statistiques</h1>
+    <p><a class="btn" href="../../backend/admin/bilan-pdf.php">Bilan des clubs (PDF)</a></p>
+    <div class="grid-2">
+      <section class="card"><h2>Inscriptions par filière</h2><div id="filieres"></div></section>
+      <section class="card"><h2>Clubs par catégorie</h2><div id="categories"></div></section>
+    </div>
+    <section class="card table-wrap">
+      <h2>Financements par événement</h2>
+      <table>
+        <thead><tr><th>Événement</th><th>Club</th><th>Date</th><th>Sponsors</th><th>Montant total</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>

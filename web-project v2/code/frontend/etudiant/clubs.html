@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Les clubs | Clubs ENSAM</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <script defer src="../commun.js"></script>
+  <script defer src="clubs.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="../assets/img/logo.png" alt="ENSAM">Clubs ENSAM Meknès</div>
+  <div class="who"><span id="nom"></span><button class="btn btn-light" id="sortir">Déconnexion</button></div>
+</header>
+<nav class="mainnav">
+    <a href="../etudiant/index.html">Mon espace</a>
+    <a href="../etudiant/clubs.html">Clubs</a>
+    <a href="../etudiant/evenements.html">Événements</a>
+    <span id="gestion" hidden><strong>Mon club</strong>
+    <a href="../responsable/adhesions.html">Demandes</a>
+    <a href="../responsable/evenements.html">Événements du club</a>
+    <a href="../responsable/sponsors.html">Sponsors</a>
+    </span>
+</nav>
+<main class="container">
+  <p id="message" role="alert"></p>
+  <div id="contenu" hidden>
+    <h1>Les clubs</h1>
+    <section class="card table-wrap">
+      
+      <table>
+        <thead><tr><th>Club</th><th>Catégorie</th><th>Description</th><th>Responsable</th><th>Membres</th><th>Adhésion</th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+    </section>
+
+  </div>
+</main>
+</body>
+</html>
