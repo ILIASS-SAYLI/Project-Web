@@ -1,19 +1,18 @@
--- =====================================================================
---  Projet : Gestion des clubs étudiants et de leurs événements
---  Script de création de la base + données de test
---  SGBD : MySQL 8.0.16+ ou MariaDB 10.4+ (XAMPP)
---  Import : phpMyAdmin > Importer, ou  mysql -u root -p < base.sql
--- =====================================================================
+
+
+--  SGBD : MySQL 8.0.16
+--  Import : mysql -u root -p < base.sql
+
 
 SET NAMES utf8mb4;
 
--- Importer dans une base neuve. Aucune base existante ne sera supprimée.
-CREATE DATABASE clubs_ensam_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE clubs_ensam_v2;
 
--- ---------------------------------------------------------------------
+CREATE DATABASE clubs_ensam CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE clubs_ensam;
+
+
 -- 1. TABLES
--- ---------------------------------------------------------------------
+
 
 
 CREATE TABLE filiere (
@@ -23,7 +22,7 @@ CREATE TABLE filiere (
     CONSTRAINT uq_filiere_libelle UNIQUE (libelle)
 ) ENGINE=InnoDB;
 
--- RG1 : un étudiant appartient à une seule filière ; e-mail unique
+
 CREATE TABLE etudiant (
     code_etudiant VARCHAR(15)  NOT NULL,
     nom           VARCHAR(50)  NOT NULL,
@@ -38,7 +37,7 @@ CREATE TABLE etudiant (
         REFERENCES filiere (code_filiere) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- RG2
+
 CREATE TABLE categorie (
     code_categorie VARCHAR(10)  NOT NULL,
     libelle        VARCHAR(100)  NOT NULL,
@@ -46,8 +45,7 @@ CREATE TABLE categorie (
     CONSTRAINT uq_categorie_libelle UNIQUE (libelle)
 ) ENGINE=InnoDB;
 
--- RG2 + RG3 : un club relève d'une catégorie et est dirigé par un seul
--- étudiant ; un étudiant dirige au plus un club (UNIQUE)
+
 CREATE TABLE club (
     num_club         INT          NOT NULL AUTO_INCREMENT,
     nom              VARCHAR(100) NOT NULL,
@@ -64,8 +62,7 @@ CREATE TABLE club (
         REFERENCES etudiant (code_etudiant) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- RG4 + RG5 : une seule demande par étudiant et par club (clé composée) ;
--- membre = demande au statut 'acceptee'
+
 CREATE TABLE adhesion (
     code_etudiant VARCHAR(15) NOT NULL,
     num_club      INT         NOT NULL,
@@ -78,7 +75,7 @@ CREATE TABLE adhesion (
         REFERENCES club (num_club) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- RG6
+
 CREATE TABLE salle (
     num_salle INT         NOT NULL AUTO_INCREMENT,
     nom       VARCHAR(50) NOT NULL,
@@ -88,8 +85,7 @@ CREATE TABLE salle (
     CONSTRAINT ck_salle_capacite CHECK (capacite > 0)
 ) ENGINE=InnoDB;
 
--- RG6 : un événement est organisé par un seul club, dans une seule salle
--- RG7 et RG8 : vérifiées par les déclencheurs (section 3)
+
 CREATE TABLE evenement (
     num_evenement  INT          NOT NULL AUTO_INCREMENT,
     titre          VARCHAR(150) NOT NULL,
@@ -108,8 +104,7 @@ CREATE TABLE evenement (
         REFERENCES salle (num_salle) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
--- RG9 + RG12 : une seule inscription par étudiant et par événement ;
--- presence : NULL = pas encore notée, 1 = présent, 0 = absent
+
 CREATE TABLE inscription (
     code_etudiant    VARCHAR(15) NOT NULL,
     num_evenement    INT         NOT NULL,
@@ -123,7 +118,7 @@ CREATE TABLE inscription (
         REFERENCES evenement (num_evenement) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- RG13
+
 CREATE TABLE sponsor (
     num_sponsor INT          NOT NULL AUTO_INCREMENT,
     nom         VARCHAR(100) NOT NULL,
@@ -134,7 +129,7 @@ CREATE TABLE sponsor (
     CONSTRAINT ck_sponsor_email CHECK (email LIKE '%_@_%._%')
 ) ENGINE=InnoDB;
 
--- RG13 : association porteuse du montant versé
+
 CREATE TABLE financement (
     num_sponsor   INT           NOT NULL,
     num_evenement INT           NOT NULL,
@@ -147,7 +142,7 @@ CREATE TABLE financement (
         REFERENCES evenement (num_evenement) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- RG15 : compte administrateur séparé
+
 CREATE TABLE administrateur (
     identifiant  VARCHAR(50)  NOT NULL,
     mot_de_passe VARCHAR(255) NOT NULL,
@@ -158,17 +153,14 @@ CREATE INDEX idx_evenement_date  ON evenement (date_evenement);
 CREATE INDEX idx_evenement_salle ON evenement (num_salle, date_evenement);
 
 
--- ---------------------------------------------------------------------
+
 -- 2. DONNÉES DE TEST
---    Les dates sont calculées à partir du jour de l'import (CURDATE())
---    pour qu'il existe toujours un événement passé, à venir et complet.
---
+
 --    Comptes de test :
 --      Administrateur      : admin                  / Admin@2026
 --      Étudiant            : amine.alaoui@ensam.ma  / Etudiant@2026
 --      Responsable de club : sara.bennani@ensam.ma  / Etudiant@2026  (Club Robotique)
---      (tous les étudiants ont le mot de passe Etudiant@2026)
--- ---------------------------------------------------------------------
+
 
 INSERT INTO administrateur (identifiant, mot_de_passe) VALUES
 ('admin', '$2y$10$PsTo3yuZ.vijl78HFqbOt.DinWd/VowmyHwaUE7DXHpv3HH66DSI6');
@@ -203,7 +195,7 @@ INSERT INTO club (num_club, nom, description, date_creation, code_categorie, cod
 (3, 'Club Football',    'Entraînements hebdomadaires et tournois inter-écoles.',                   '2017-09-20', 'SPO', 'E2024007'),
 (4, 'Club Solidarité',  'Actions sociales, collectes et soutien scolaire.',                        '2020-02-10', 'SOC', 'E2024009');
 
--- Demandes d'adhésion dans chacun des trois statuts
+
 INSERT INTO adhesion (code_etudiant, num_club, date_demande, statut) VALUES
 ('E2024001', 1, DATE_SUB(CURDATE(), INTERVAL 60 DAY), 'acceptee'),
 ('E2024001', 2, DATE_SUB(CURDATE(), INTERVAL 30 DAY), 'refusee'),
@@ -226,10 +218,10 @@ INSERT INTO salle (num_salle, nom, capacite) VALUES
 (4, 'Gymnase',   200);
 
 INSERT INTO evenement (num_evenement, titre, date_evenement, heure_debut, heure_fin, nb_places, num_club, num_salle) VALUES
--- événements passés
+-- événements passes
 (1, 'Atelier Arduino pour débutants',      DATE_SUB(CURDATE(), INTERVAL 10 DAY), '14:00', '17:00', 30,  1, 2),
 (2, 'Collecte de fournitures scolaires',   DATE_SUB(CURDATE(), INTERVAL 25 DAY), '10:00', '13:00', 80,  4, 1),
--- événements à venir
+-- événements a venir
 (3, 'Soirée d''improvisation',             DATE_ADD(CURDATE(), INTERVAL 8 DAY),  '18:00', '20:30',  5,  2, 3),  -- complet
 (4, 'Compétition de robots suiveurs',      DATE_ADD(CURDATE(), INTERVAL 12 DAY), '09:00', '16:00', 100, 1, 1),
 (5, 'Tournoi de football inter-filières',  DATE_ADD(CURDATE(), INTERVAL 20 DAY), '15:00', '19:00', 150, 3, 4),
@@ -237,7 +229,7 @@ INSERT INTO evenement (num_evenement, titre, date_evenement, heure_debut, heure_
 (7, 'Conférence : bénévolat et engagement',DATE_ADD(CURDATE(), INTERVAL 5 DAY),  '16:00', '18:00', 60,  4, 1);
 
 INSERT INTO inscription (code_etudiant, num_evenement, date_inscription, presence) VALUES
--- événement passé n°1 : présences notées
+-- événement passé n°1 : presences notees
 ('E2024001', 1, DATE_SUB(CURDATE(), INTERVAL 15 DAY), 1),
 ('E2024003', 1, DATE_SUB(CURDATE(), INTERVAL 14 DAY), 1),
 ('E2024004', 1, DATE_SUB(CURDATE(), INTERVAL 13 DAY), 0),
@@ -275,11 +267,11 @@ INSERT INTO financement (num_sponsor, num_evenement, montant) VALUES
 (1, 6, 6000.00);
 
 
--- ---------------------------------------------------------------------
+
 -- 3. DÉCLENCHEURS (règles impossibles à exprimer par une simple contrainte)
 --    Créés après les données de test : celles-ci contiennent des
 --    inscriptions à des événements déjà passés (historique).
--- ---------------------------------------------------------------------
+
 
 DELIMITER $$
 
